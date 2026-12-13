@@ -1,0 +1,149 @@
+import { Link } from "wouter";
+import { useState } from "react";
+import { useCarrinho } from "../lib/carrinho-context";
+import { CATEGORIAS } from "@shared/const";
+
+function IconeSacola({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className}>
+      <path
+        d="M6 8h12l1 12.5a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 20.5L6 8Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9 8V6a3 3 0 0 1 6 0v2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function IconeCadeado({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className}>
+      <rect
+        x="5"
+        y="10.5"
+        width="14"
+        height="9.5"
+        rx="1.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M8 10.5V7.5a4 4 0 0 1 8 0v3"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+const links = [
+  ...CATEGORIAS.map((c) => ({
+    href: `/catalogo/${c.valor}`,
+    label: c.label,
+  })),
+  { href: "/marca", label: "A marca" },
+];
+
+export default function Header() {
+  const { totalItens } = useCarrinho();
+  const [menuAberto, setMenuAberto] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-linha bg-marfim/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <Link href="/" className="flex flex-shrink-0 items-center gap-2">
+          <img src="/marca/icone.png" alt="" className="h-10 w-10" aria-hidden="true" />
+          <img src="/marca/wordmark.png" alt="Zyviah Dermocosméticos" className="h-6 w-auto" />
+        </Link>
+
+        <nav className="hidden items-center gap-6 text-sm lg:flex">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="eyebrow whitespace-nowrap text-tinta/80 hover:text-ouro"
+            >
+              {l.label}
+            </Link>
+          ))}
+          <Link
+            href="/carrinho"
+            className="relative flex flex-shrink-0 items-center gap-2 text-tinta hover:text-ouro"
+            aria-label={`Carrinho, ${totalItens} ${totalItens === 1 ? "item" : "itens"}`}
+          >
+            <IconeSacola className="h-6 w-6" />
+            {totalItens > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ouro text-xs text-white">
+                {totalItens}
+              </span>
+            )}
+          </Link>
+
+          <Link
+            href="/admin/produtos"
+            className="ml-1 flex-shrink-0 border-l border-linha pl-5 text-tinta/40 hover:text-tinta"
+            aria-label="Acesso administrativo"
+            title="Acesso administrativo"
+          >
+            <IconeCadeado className="h-5 w-5" />
+          </Link>
+        </nav>
+
+        <div className="flex items-center gap-4 lg:hidden">
+          <Link href="/carrinho" className="relative text-tinta" aria-label="Carrinho">
+            <IconeSacola className="h-6 w-6" />
+            {totalItens > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ouro text-xs text-white">
+                {totalItens}
+              </span>
+            )}
+          </Link>
+          <button
+            onClick={() => setMenuAberto((v) => !v)}
+            aria-label="Abrir menu"
+            aria-expanded={menuAberto}
+            className="flex h-9 w-9 flex-col items-center justify-center gap-1.5"
+          >
+            <span
+              className={`h-px w-6 bg-tinta transition ${menuAberto ? "translate-y-[3.5px] rotate-45" : ""}`}
+            />
+            <span
+              className={`h-px w-6 bg-tinta transition ${menuAberto ? "-translate-y-[3.5px] -rotate-45" : ""}`}
+            />
+          </button>
+        </div>
+      </div>
+
+      {menuAberto && (
+        <nav className="flex flex-col gap-1 border-t border-linha bg-marfim px-6 pb-5 pt-3 lg:hidden">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={() => setMenuAberto(false)}
+              className="py-2 text-tinta"
+            >
+              {l.label}
+            </Link>
+          ))}
+          <Link
+            href="/admin/produtos"
+            onClick={() => setMenuAberto(false)}
+            className="mt-2 flex items-center gap-2 border-t border-linha py-3 text-sm text-tinta/50"
+          >
+            <IconeCadeado className="h-4 w-4" />
+            Acesso administrativo
+          </Link>
+        </nav>
+      )}
+    </header>
+  );
+}
