@@ -21,6 +21,14 @@ export default function Marca() {
             PDRN + Exossomos, creme para olhos e creme hidratante.
           </p>
         </div>
+        <video
+          src="/marca/abertura.mp4"
+          poster="/marca/abertura-poster.jpg"
+          controls
+          playsInline
+          preload="none"
+          className="mt-10 w-full rounded-2xl shadow-xl"
+        />
         <Link href="/" className="mt-10 inline-block rounded-full bg-tinta px-7 py-3 text-sm font-semibold text-white">
           Ver os produtos
         </Link>

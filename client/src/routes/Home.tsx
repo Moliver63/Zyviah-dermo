@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "wouter";
+import Abertura from "../components/Abertura";
 import { trpc } from "../lib/trpc";
 import { CATEGORIAS } from "@shared/const";
 import Header from "../components/Header";
@@ -7,13 +9,32 @@ import ProdutoCard from "../components/ProdutoCard";
 import Seo from "../components/Seo";
 import { jsonLdSeguro } from "../lib/jsonld";
 
+const CHAVE_ABERTURA = "zyviah-abertura-vista";
+
+function deveMostrarAbertura() {
+  try {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    return sessionStorage.getItem(CHAVE_ABERTURA) !== "1";
+  } catch {
+    return false;
+  }
+}
+
 export default function Home() {
+  const [abertura, setAbertura] = useState(deveMostrarAbertura);
+  function fecharAbertura() {
+    try {
+      sessionStorage.setItem(CHAVE_ABERTURA, "1");
+    } catch {}
+    setAbertura(false);
+  }
   const { data: lista } = trpc.produtos.listar.useQuery();
   const { data: banners } = trpc.categorias.listarBanners.useQuery();
   const destaques = lista ?? [];
 
   return (
     <div>
+      {abertura && <Abertura onFechar={fecharAbertura} />}
       <Seo
         titulo="Zyviah Dermocosméticos | Ciência, beleza e longevidade"
         descricao="Gel de limpeza, bruma, séruns e cremes Zyviah para a rotina do rosto."
@@ -38,6 +59,14 @@ export default function Home() {
               <Link href="/catalogo/seruns" className="rounded-full border border-tinta px-7 py-3 text-sm font-semibold text-tinta transition hover:bg-linha/50">
                 Conhecer os séruns
               </Link>
+              <button
+                type="button"
+                onClick={() => setAbertura(true)}
+                className="flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-ouro transition hover:bg-linha/50"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16l14-8z" /></svg>
+                Ver o filme da marca
+              </button>
             </div>
           </div>
 
